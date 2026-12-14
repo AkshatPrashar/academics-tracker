@@ -11,6 +11,7 @@ import { filesRoutes } from './routes/files.js';
 import { meRoutes } from './routes/me.js';
 import { teacherRoutes } from './routes/teacher.js';
 import { leaderboardRoutes } from './routes/leaderboard.js';
+import { projectsRoutes } from './routes/projects.js';
 import { notFoundHandler, errorHandler } from './middleware/error.js';
 
 /** "https://*.vercel.app" style entries in CLIENT_ORIGIN are allowed as wildcards. */
@@ -42,6 +43,7 @@ export function createApp() {
   app.use('/api/me', meRoutes);
   app.use('/api/teacher', teacherRoutes);
   app.use('/api/leaderboard', leaderboardRoutes);
+  app.use('/api/projects', projectsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -13,6 +13,7 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   maxUploadBytes: 10 * 1024 * 1024,
+  maxProjectUploadBytes: 25 * 1024 * 1024,
 };
 
 export const isProd = config.nodeEnv === 'production';
