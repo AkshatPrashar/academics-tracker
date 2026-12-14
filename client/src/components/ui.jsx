@@ -334,3 +334,38 @@ export const Td = ({ children, className, ...p }) => (
     {children}
   </td>
 );
+
+/* -------------------------------- Timeline -------------------------------- */
+
+/** Vertical timeline: a rail with one dot per item. Used by project timelines. */
+export function Timeline({ children, className }) {
+  return <ol className={cn('relative', className)}>{children}</ol>;
+}
+
+export function TimelineItem({ icon: Icon, tone = 'slate', last, className, children, id }) {
+  return (
+    <li id={id} className={cn('relative flex gap-4 pb-6 last:pb-0', className)}>
+      {!last && <span aria-hidden className="absolute left-4 top-9 bottom-1 w-px -translate-x-1/2 bg-slate-200" />}
+      <span className={cn('relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 ring-inset', toneClasses[tone])}>
+        {Icon ? <Icon className="h-4 w-4" /> : <span className={cn('h-2 w-2 rounded-full', toneBar[tone])} />}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </li>
+  );
+}
+
+/** A labelled marker on the rail, e.g. "Today". */
+export function TimelineMarker({ label, tone = 'indigo', last }) {
+  return (
+    <li className="relative flex items-center gap-4 pb-6 last:pb-0" aria-label={label}>
+      {!last && <span aria-hidden className="absolute left-4 top-6 bottom-1 w-px -translate-x-1/2 bg-slate-200" />}
+      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center">
+        <span className={cn('h-3 w-3 rounded-full ring-4 ring-white', toneBar[tone])} />
+      </span>
+      <div className="flex flex-1 items-center gap-2">
+        <span className={cn('text-xs font-semibold uppercase tracking-wide', tone === 'indigo' ? 'text-indigo-600' : 'text-slate-500')}>{label}</span>
+        <span className="h-px flex-1 bg-indigo-200" />
+      </div>
+    </li>
+  );
+}

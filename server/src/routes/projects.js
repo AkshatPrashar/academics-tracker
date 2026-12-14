@@ -312,8 +312,17 @@ projectsRoutes.get('/:id', validate({ params: idParam }), async (req, res) => {
 
   if (canManage(req, project)) {
     const teams = await ProjectTeam.find({ projectId: project._id }).sort({ name: 1 }).lean();
-    const users = await usersById(teams.flatMap((t) => t.memberIds));
-    return res.json({ project: project.toObject(), owner: ownerView(project), canEdit: true, teams: teams.map((t) => teamView(t, users)) });
+    const [users, counts] = await Promise.all([
+      usersById(teams.flatMap((t) => t.memberIds)),
+      ProjectEntry.aggregate([{ $match: { projectId: project._id } }, { $group: { _id: '$teamId', n: { $sum: 1 } } }]),
+    ]);
+    const entryCount = new Map(counts.map((c) => [String(c._id), c.n]));
+    return res.json({
+      project: project.toObject(),
+      owner: ownerView(project),
+      canEdit: true,
+      teams: teams.map((t) => ({ ...teamView(t, users), entryCount: entryCount.get(String(t._id)) || 0 })),
+    });
   }
   if (req.user.role !== 'student') throw notFound('Project not found');
 

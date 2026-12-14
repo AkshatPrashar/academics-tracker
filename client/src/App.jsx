@@ -17,6 +17,19 @@ import CourseAnalytics from './pages/teacher/CourseAnalytics.jsx';
 import StudentDetail from './pages/teacher/StudentDetail.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 import AdminUsers from './pages/admin/Users.jsx';
+import { lazy, Suspense } from 'react';
+
+// Projects load as their own chunk so the main bundle stays as it was.
+const MyProjects = lazy(() => import('./pages/projects/MyProjects.jsx'));
+const ProjectPage = lazy(() => import('./pages/projects/ProjectPage.jsx'));
+const TeacherProjects = lazy(() => import('./pages/projects/TeacherProjects.jsx'));
+const ProjectManage = lazy(() => import('./pages/projects/ProjectManage.jsx'));
+const TeamDetail = lazy(() => import('./pages/projects/TeamDetail.jsx'));
+const lazyPage = (Page) => (
+  <Suspense fallback={<PageLoader />}>
+    <Page />
+  </Suspense>
+);
 
 function RequireAuth() {
   const { user, loading } = useAuth();
@@ -57,6 +70,13 @@ export default function App() {
             <Route path="/teach/courses/:id/edit" element={<CourseEditor />} />
             <Route path="/teach/courses/:id/analytics" element={<CourseAnalytics />} />
             <Route path="/teach/courses/:id/students/:studentId" element={<StudentDetail />} />
+            <Route path="/teach/projects" element={lazyPage(TeacherProjects)} />
+            <Route path="/teach/projects/:id" element={lazyPage(ProjectManage)} />
+            <Route path="/teach/projects/:id/teams/:teamId" element={lazyPage(TeamDetail)} />
+          </Route>
+          <Route element={<RequireRole roles={['student']} />}>
+            <Route path="/projects" element={lazyPage(MyProjects)} />
+            <Route path="/projects/:id" element={lazyPage(ProjectPage)} />
           </Route>
           <Route element={<RequireRole roles={['admin']} />}>
             <Route path="/admin" element={<AdminDashboard />} />

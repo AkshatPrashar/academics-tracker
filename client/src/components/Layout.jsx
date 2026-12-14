@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, BookOpen, Trophy, Users, LogOut, Menu, X, Shield, UserCircle, GraduationCap } from 'lucide-react';
+import { FolderKanban } from 'lucide-react';
 import { useAuth, homeFor } from '../lib/auth.jsx';
 import { cn } from '../lib/utils.js';
 import { Avatar, Badge } from './ui.jsx';
@@ -9,10 +10,12 @@ const NAV = {
   student: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/courses', label: 'Courses', icon: BookOpen },
+    { to: '/projects', label: 'Projects', icon: FolderKanban },
     { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   ],
   teacher: [
     { to: '/teach', label: 'My courses', icon: LayoutDashboard, end: true },
+    { to: '/teach/projects', label: 'Projects', icon: FolderKanban },
     { to: '/courses', label: 'Browse catalog', icon: BookOpen },
     { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   ],
@@ -20,6 +23,7 @@ const NAV = {
     { to: '/admin', label: 'Overview', icon: Shield, end: true },
     { to: '/admin/users', label: 'Users', icon: Users },
     { to: '/teach', label: 'Courses', icon: BookOpen },
+    { to: '/teach/projects', label: 'Projects', icon: FolderKanban },
     { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   ],
 };
