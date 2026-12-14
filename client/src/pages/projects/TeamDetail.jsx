@@ -5,7 +5,7 @@ import { useGet, useInvalidate } from '../../lib/queries.js';
 import { patch } from '../../lib/api.js';
 import { useToast } from '../../lib/toast.jsx';
 import { Avatar, Button, Card, CardHeader, ErrorState, PageHeader, PageLoader, ProgressBar, StatTile, Textarea } from '../../components/ui.jsx';
-import { formatDate } from '../../lib/utils.js';
+import { formatDate, plural } from '../../lib/utils.js';
 import { TeamTimeline, StateBadge, KindIcon } from './shared.jsx';
 
 export default function TeamDetail() {
@@ -34,7 +34,7 @@ export default function TeamDetail() {
         back={{ to: `/teach/projects/${id}?tab=board`, label: project.title }}
         eyebrow={`${project.title} · team`}
         title={team.name}
-        subtitle={`${team.size}/${project.teamSize} members · ${entries.length} entries posted`}
+        subtitle={`${team.size}/${project.teamSize} members · ${plural(entries.length, 'entry', 'entries')} posted`}
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -78,11 +78,12 @@ export default function TeamDetail() {
             {upcoming.length > 0 && (
               <ul className="mt-4 space-y-2">
                 {upcoming.map((c) => (
-                  <li key={c.milestoneId} className="flex items-center gap-2 text-xs">
-                    <KindIcon kind={c.kind} className="h-3.5 w-3.5 text-slate-400" />
-                    <a href={`#m-${c.milestoneId}`} className="min-w-0 flex-1 truncate text-slate-700 hover:text-indigo-700">{c.title}</a>
-                    <span className="text-slate-400">{formatDate(c.dueAt)}</span>
-                    <StateBadge state={c.state} />
+                  <li key={c.milestoneId} className="flex items-start gap-2 text-xs">
+                    <KindIcon kind={c.kind} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <div className="min-w-0 flex-1">
+                      <a href={`#m-${c.milestoneId}`} className="block truncate font-medium text-slate-700 hover:text-indigo-700">{c.title}</a>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-slate-400">{formatDate(c.dueAt)} <StateBadge state={c.state} /></div>
+                    </div>
                   </li>
                 ))}
               </ul>

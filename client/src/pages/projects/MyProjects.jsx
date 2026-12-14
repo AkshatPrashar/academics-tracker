@@ -22,7 +22,7 @@ export default function MyProjects() {
       <PageHeader title="Projects" subtitle="Team projects from your teachers. Post your work on each milestone of the timeline." />
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Projects" value={projects.length} icon={FolderKanban} tone="indigo" sub={`${projects.filter((p) => p.status === 'published').length} open`} />
-        <StatTile label="Teams" value={`${withTeam.length}/${projects.length}`} icon={Users} tone="sky" sub="projects where you have a team" />
+        <StatTile label="Teams" value={`${withTeam.length}/${projects.length}`} icon={Users} tone="sky" sub="projects with a team" />
         <StatTile label="Next due" value={nextUp ? formatDate(nextUp.dueAt) : '–'} icon={CalendarClock} tone="emerald" sub={nextUp ? `${nextUp.title} · ${nextUp.project}` : 'nothing coming up'} />
         <StatTile label="Overdue" value={overdue} icon={AlertTriangle} tone="rose" sub="milestones past due" />
       </div>

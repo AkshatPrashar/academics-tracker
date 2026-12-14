@@ -50,3 +50,25 @@ npm run build        # client production build
 - Rate limiting on login is per IP; `trust proxy` is on for Render.
 - PDF uploads live in GridFS (bucket `uploads`) and are served through an authenticated route,
   so the client fetches them as blobs and shows them in an iframe. Plain `<a href>` will 401.
+
+## Projects
+
+- **Team progress rules live in `server/src/lib/projectProgress.js`.** `computeTeamProgress(project,
+  entries, now, meetings)` is pure and unit-tested (`tests/projectProgress.test.js`). Nothing is
+  denormalised: lists and the board recompute it on read. Projects award no leaderboard points.
+- **Milestone `_id`s are the keys entries hang off**, like substage ids. `PUT /:id/milestones`
+  keeps posted `_id`s that already exist and never invents new ones; entries pointing at a
+  deleted milestone are ignored, not deleted.
+- **A student is in at most one team per project.** That is checked in code, not by a unique
+  index (empty teams would collide). Joining is an atomic conditional update on
+  `memberIds.<teamSize-1>` so a full team can never take one more. A teacher assigning a student
+  moves them out of any other team.
+- **Teams with entries can't be deleted** (409). Remove or move their members instead.
+- **Project files are a separate GridFS bucket, `project-uploads`**, with
+  `metadata { institutionId, projectId, teamId, uploadedBy, kind }`. Uploads must match on both
+  extension and mimetype. Entry attachments are looked up from that metadata, never trusted from
+  the client. `GET /:id/files/:fileId` is 404 for anyone but the file's team, the owner or an
+  admin. `/api/files` is untouched.
+- Client pages live in `client/src/pages/projects/` and are lazy-loaded from `App.jsx`, so the
+  main bundle stays under Vite's size warning. The PPTX/DOCX chips download through `fetchBlob`;
+  PDFs open in the same blob-in-iframe viewer as `Resources.jsx`.

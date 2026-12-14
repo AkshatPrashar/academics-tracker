@@ -11,6 +11,7 @@ import { hashPassword } from '../src/lib/password.js';
 import { applyProgress, gradeQuiz } from '../src/lib/progress.js';
 import { COURSES } from './data/courses.js';
 import { STUDENT_NAMES, TEACHERS, ADMIN, PASSWORDS } from './data/people.js';
+import { seedDemoProject } from './demoProject.js';
 
 if (isProd && !process.argv.includes('--force')) {
   console.error('Refusing to wipe a production database. Pass --force if you really mean it.');
@@ -170,6 +171,10 @@ for (const student of students) {
 
 await Enrollment.insertMany(enrollmentDocs);
 await QuizAttempt.insertMany(attemptDocs);
+
+/* Team projects: one published demo project (see demoProject.js). Runs after everything above. */
+const demo = await seedDemoProject({ inst, teacher: teachers[0], students });
+console.log(`[seed] project "${demo.project.title}": ${demo.teams} teams, ${demo.entries} entries; ${demo.unteamed.email} has no team (try joining Team Orbit)`);
 
 console.log(`[seed] ${students.length} students, ${teachers.length} teachers, ${courses.length} courses, ${enrollmentDocs.length} enrolments, ${attemptDocs.length} quiz attempts`);
 console.log('');

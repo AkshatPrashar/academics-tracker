@@ -122,3 +122,35 @@ Render's free tier sleeps after inactivity; the first request after a pause take
 - Email: invites and password resets currently go through the admin by hand.
 - Auth uses a bearer JWT in localStorage because the client and API live on different domains.
   If they ever share a domain, switch to an httpOnly cookie.
+
+## Projects
+
+Teachers can also run **team projects**. A project targets a year (and optionally sections),
+sets a team size (2–6, default 4) and how teams form: by the teacher, by students (create or
+join an open team), or both. Locking teams stops students creating, joining or leaving.
+
+The teacher builds a **timeline** of dated milestones. Each is a *submission* (files or a link,
+limited to the accepted types: PDF, PPTX, DOCX, link), a *checkpoint* (a written update) or a
+*meeting*. Teams post entries onto milestones; the latest entry is the current submission and
+older ones stay as history. Teams can also post free-form progress updates. The teacher reviews
+each submission (approve or request changes, with a comment) and schedules meetings for all
+teams or chosen ones, then marks them done with minutes.
+
+**Milestone states** (see `server/src/lib/projectProgress.js`, which is unit-tested): done,
+submitted late (judged by the team's *first* submission, so resubmitting after feedback is never
+late), changes requested, overdue (past due, nothing posted), upcoming, and not scheduled (a
+meeting milestone whose date passed with no meeting held; that is on the teacher, so it is never
+overdue and is left out of progress). A team's percent is required milestones done or submitted
+late ÷ required milestones. Projects award no leaderboard points.
+
+Pages: `/teach/projects` (dashboard), `/teach/projects/:id` (timeline editor, teams, progress
+board, meetings), `/teach/projects/:id/teams/:teamId` (one team's timeline with reviews), and for
+students `/projects` and `/projects/:id`. The seed adds a published demo project for 2nd years:
+`aarav.sharma@demo.edu` is in Team Nimbus, and `nikita.das@demo.edu` has no team and can join
+Team Orbit (3/4).
+
+| Area      | Routes (under `/api/projects`) |
+| --------- | ------ |
+| Teacher   | `GET/POST /`, `PUT/DELETE /:id`, `PUT /:id/milestones`, `POST /:id/{publish,archive}`, `GET /:id/board`, `GET /:id/eligible-students`, `PUT /:id/lock-teams`, `GET/PUT/DELETE /:id/teams/:teamId`, `PATCH /:id/entries/:entryId/review`, `GET/POST /:id/meetings`, `PUT/DELETE /:id/meetings/:meetingId` |
+| Student   | `GET /mine`, `GET /:id`, `POST /:id/teams`, `POST /:id/teams/:teamId/{join,leave}`, `POST /:id/entries` |
+| Files     | `POST /:id/files` (PDF/PPTX/DOCX, 25 MB, GridFS bucket `project-uploads`), `GET /:id/files/:fileId` (the file's team, the owner or an admin; everyone else gets 404) |
