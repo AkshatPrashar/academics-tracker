@@ -1,0 +1,20 @@
+# Render Blueprint: creates the API web service. Set MONGO_URI (Atlas) and CLIENT_ORIGIN
+# (your Vercel URL) in the Render dashboard after the first deploy.
+services:
+  - type: web
+    name: pathway-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
